@@ -29,7 +29,7 @@ i18n (English/French, runtime-switchable) — and documentation that ships
 | Category | Components |
 |---|---|
 | `layout/` | application shell: topbar, sidebar, notification center, mobile action bar |
-| `inputs/` | CVA form fields: datepicker, dropdown, VAT/IBAN/email code fields, emails input, password with strength meter, button switch, attachment button |
+| `inputs/` | CVA form fields: datepicker, timepicker, dropdown, VAT/IBAN/email code fields, emails input, password with strength meter, button switch, attachment button |
 | `forms/` | form structure: input lines, consult lines, save bar, side panel |
 | `buttons/` | button, add tile, upload tile |
 | `dialogs/` | dependency-free `Dialog` engine, dialog form, delete confirmation |

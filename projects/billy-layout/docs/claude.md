@@ -35,6 +35,11 @@ form fields (ControlValueAccessor), dialogs, feedback, consultation panels and
 4. **TypeScript imports** from the package's single entry point:
    `import { … } from 'billy-layout'`. Standalone components, signal-based
    API (`input()` / `output()` / `model()`).
+5. **No native pickers.** Use `<billy-dropdown>` instead of `<select>`,
+   `<billy-datepicker>` instead of `<input type="date">` (model
+   `'yyyy-MM-dd'`) and `<billy-timepicker>` instead of `<input type="time">`
+   (model `'HH:mm'`, the native format). Date and time bounds go through
+   their `min` / `max` inputs, autofocus through `billyAutofocus`.
 
 ## i18n — built-in component strings
 
@@ -53,7 +58,7 @@ provides. Full reference: `node_modules/billy-layout/docs/core/i18n.md`.
 | Family | Contents | Docs |
 |---|---|---|
 | `layout/` | `<billy-shell>` (topbar, sidebar, notifications, slots), mobile action-bar | `docs/layout/` |
-| `inputs/` | datepicker, dropdown, code fields (VAT/IBAN/email), multi-emails, password, switch, attachments | `docs/inputs/` |
+| `inputs/` | datepicker, timepicker, dropdown, code fields (VAT/IBAN/email), multi-emails, password, switch, attachments | `docs/inputs/` |
 | `forms/` | input-line/consult-line, save-bar, form-side-panel, signal-based form base class | `docs/forms/` |
 | `buttons/` | action button (colors × variants × sizes), add/upload tiles | `docs/buttons/` |
 | `dialogs/` | `Dialog` engine, `<billy-dialog-form>`, delete confirmation | `docs/dialogs/` |

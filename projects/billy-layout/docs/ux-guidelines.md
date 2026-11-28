@@ -169,4 +169,5 @@ Placement rules:
 | Concluding a dialog/panel | `billy-save-bar.no-theme` | Container footer |
 | Concluding a form inside a white panel | `billy-save-bar variant="embedded"` | Last child of the panel |
 | List filters | `*-filter-bar` (building blocks: filter-toggle-buttons, dropdown) | First block of `.data-list` |
+| Choosing among values / a date / a time of day | `billy-dropdown` / `billy-datepicker` / `billy-timepicker` — never a native `<select>`, `<input type="date">` or `<input type="time">` | Any form field (inside a `billy-input-line`) |
 | Empty list vs empty search | `billy-empty-state` concept type vs `search` | `.data-list-content` |

@@ -43,6 +43,7 @@ export * from './lib/layout/action-bar/action-bar.component';
 // ── inputs (form fields, CVA) ────────────────────────────────────────────────
 export * from './lib/inputs/datepicker/datepicker.component';
 export * from './lib/inputs/datepicker/datepicker-calendar.component';
+export * from './lib/inputs/timepicker/timepicker.component';
 export * from './lib/inputs/dropdown/dropdown.component';
 export * from './lib/inputs/code-field';
 export * from './lib/inputs/input-emails/input-emails.component';

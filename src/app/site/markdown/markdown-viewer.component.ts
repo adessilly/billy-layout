@@ -82,7 +82,10 @@ export class MarkdownViewerComponent {
     const marked = new Marked({ gfm: true });
     marked.use({
       renderer: {
-        link({ href, title, text }): string {
+        link({ href, title, tokens }): string {
+          // Rendered from the inline tokens, not the raw text: a link label
+          // holding code (`<billy-datepicker>`) must stay escaped code.
+          const text = this.parser.parseInline(tokens);
           const titleAttr = title ? ` title="${title}"` : '';
           if (/^https?:\/\//.test(href)) {
             return `<a href="${href}"${titleAttr} target="_blank" rel="noopener">${text}</a>`;

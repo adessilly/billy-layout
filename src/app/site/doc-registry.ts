@@ -52,9 +52,10 @@ export const DOC_CATEGORIES: DocCategory[] = [
     slug: 'inputs',
     label: 'Inputs',
     icon: 'quotes',
-    intro: 'ControlValueAccessor input fields: dates, lists, formatted codes, emails, password…',
+    intro: 'ControlValueAccessor input fields: dates, times, lists, formatted codes, emails, password…',
     entries: [
-      { slug: 'datepicker', label: 'datepicker', summary: "CVA 'yyyy-MM-dd' | null: desktop popover, mobile bottom-sheet + standalone calendar.", tags: ['date', 'calendar'] },
+      { slug: 'datepicker', label: 'datepicker', summary: "CVA 'yyyy-MM-dd' | null: desktop popover, mobile bottom-sheet, min/max bounds + standalone calendar.", tags: ['date', 'calendar', 'min', 'max'] },
+      { slug: 'timepicker', label: 'timepicker', summary: "CVA 'HH:mm' | null (like input type=time): free entry + proposed times every step minutes, min/max bounds.", tags: ['time', 'hour', 'clock'] },
       { slug: 'dropdown', label: 'dropdown', summary: 'DropdownOption dropdown list, search mode, select2 parity.', tags: ['select', 'list'] },
       { slug: 'code-field', label: 'code-field', summary: 'The codes family: input-vat / input-iban / input-email + vat-display / iban-display views.', tags: ['vat', 'iban', 'email'] },
       { slug: 'input-emails', label: 'input-emails', summary: 'Multi-email input: tags + suggestions (availableEmails provided by the consumer).', tags: ['email', 'tags'] },

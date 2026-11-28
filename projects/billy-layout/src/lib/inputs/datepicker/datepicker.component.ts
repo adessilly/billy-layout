@@ -1,7 +1,17 @@
-import { Component, DestroyRef, ElementRef, computed, forwardRef, inject, input, signal, viewChild } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { Component, DestroyRef, ElementRef, OnChanges, SimpleChanges, computed, forwardRef, inject, input, signal, viewChild } from '@angular/core';
+import { AbstractControl, ControlValueAccessor, NG_VALIDATORS, NG_VALUE_ACCESSOR, ValidationErrors, Validator } from '@angular/forms';
 import { BillyI18nService } from '../../core/i18n/billy-i18n';
 import { DatepickerCalendarComponent } from './datepicker-calendar.component';
+import { DateInput, buildDate, isOutOfRange, isSameDay, pad, parseDateInput, toIsoDate } from './date-utils';
+
+/** Payload of the `billyDatepickerMin` / `billyDatepickerMax` validation errors ('yyyy-MM-dd'). */
+export interface BillyDateRangeError {
+  /** The bound that is not respected. */
+  min?: string;
+  max?: string;
+  /** The model value. */
+  actual: string;
+}
 
 interface PanelPosition {
   top: number;
@@ -16,6 +26,9 @@ interface PanelPosition {
  *   'yyyy-MM-dd' string (or null when empty/invalid), like the legacy
  *   app-input-datepicker based on bsDatepicker.
  * - manual dd/mm/yyyy input + calendar (billy-datepicker-calendar).
+ * - optional [min]/[max] bounds: days outside are not pickable in the calendar,
+ *   and a value outside (typed or written) is kept, shown in error and reported
+ *   as `billyDatepickerMin` / `billyDatepickerMax` (NG_VALIDATORS).
  * - desktop: popover anchored in position: fixed (escapes overflow parents);
  *   mobile ≤640px: full-width bottom sheet with a dimmed backdrop.
  */
@@ -26,11 +39,15 @@ interface PanelPosition {
     provide: NG_VALUE_ACCESSOR,
     useExisting: forwardRef(() => DatepickerComponent),
     multi: true
+  }, {
+    provide: NG_VALIDATORS,
+    useExisting: forwardRef(() => DatepickerComponent),
+    multi: true
   }],
   templateUrl: './datepicker.component.html',
   styleUrls: ['./datepicker.component.scss']
 })
-export class DatepickerComponent implements ControlValueAccessor {
+export class DatepickerComponent implements ControlValueAccessor, Validator, OnChanges {
 
   protected readonly i18n = inject(BillyI18nService);
 
@@ -38,6 +55,10 @@ export class DatepickerComponent implements ControlValueAccessor {
   readonly placeholder = input('dd/mm/yyyy');
   readonly ariaLabel = input<string>();
   readonly locale = input<string>();
+  /** First allowed day (inclusive): 'yyyy-MM-dd' or Date. Null (default): no lower bound. */
+  readonly min = input<DateInput>(null);
+  /** Last allowed day (inclusive): 'yyyy-MM-dd' or Date. Null (default): no upper bound. */
+  readonly max = input<DateInput>(null);
 
   /** The input always wins; otherwise the dictionary of the active locale. */
   protected readonly ariaLabelText = computed(() => this.ariaLabel() ?? this.i18n.strings().datepicker.ariaLabel);
@@ -53,8 +74,19 @@ export class DatepickerComponent implements ControlValueAccessor {
   private readonly disabledFromForm = signal(false);
   readonly isDisabled = computed(() => this.disabledFromForm());
 
+  protected readonly minDate = computed(() => parseDateInput(this.min()), { equal: isSameDay });
+  protected readonly maxDate = computed(() => parseDateInput(this.max()), { equal: isSameDay });
+  /** The current value is outside [min, max]. */
+  readonly outOfRange = computed(() => {
+    const value = this.value();
+    return value !== null && isOutOfRange(value, this.minDate(), this.maxDate());
+  });
+  /** Error state shown by the field: driven by the parent, or a value outside the bounds. */
+  protected readonly showInvalid = computed(() => this.invalid() || this.outOfRange());
+
   private onChangeCallback: (v: string | null) => void = () => {};
   private onTouchedCallback: () => void = () => {};
+  private onValidatorChange: () => void = () => {};
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly fieldEl = viewChild.required<ElementRef<HTMLInputElement>>('field');
@@ -85,6 +117,8 @@ export class DatepickerComponent implements ControlValueAccessor {
       this.open();
     } else if (event.key === 'Escape' && this.isOpen()) {
       event.preventDefault();
+      // closes the calendar only, not an enclosing dialog
+      event.stopPropagation();
       this.close();
     }
   }
@@ -200,23 +234,16 @@ export class DatepickerComponent implements ControlValueAccessor {
     return this.buildDate(year, +match[2], +match[1]);
   }
 
-  /** Builds a local date, rejecting overflows (31/02…). */
   private buildDate(year: number, month: number, day: number): Date | null {
-    const date = new Date(year, month - 1, day);
-    const valid = date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
-    return valid ? date : null;
+    return buildDate(year, month, day);
   }
 
   private formatDate(date: Date): string {
-    return `${this.pad(date.getDate())}/${this.pad(date.getMonth() + 1)}/${date.getFullYear()}`;
+    return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
   }
 
   private toIso(date: Date): string {
-    return `${date.getFullYear()}-${this.pad(date.getMonth() + 1)}-${this.pad(date.getDate())}`;
-  }
-
-  private pad(n: number): string {
-    return ('' + n).padStart(2, '0');
+    return toIsoDate(date);
   }
 
   // ── ControlValueAccessor ────────────────────────────────────────────────────
@@ -229,14 +256,7 @@ export class DatepickerComponent implements ControlValueAccessor {
 
   /** The parent provides 'yyyy-MM-dd' (possibly followed by a time) or a Date. */
   private parseModel(v: string | Date | null): Date | null {
-    if (v instanceof Date && !isNaN(v.getTime())) {
-      return new Date(v.getFullYear(), v.getMonth(), v.getDate());
-    }
-    if (typeof v === 'string') {
-      const match = v.match(/^(\d{4})-(\d{2})-(\d{2})/);
-      if (match) { return this.buildDate(+match[1], +match[2], +match[3]); }
-    }
-    return null;
+    return parseDateInput(v);
   }
 
   registerOnChange(fn: any): void {
@@ -250,6 +270,38 @@ export class DatepickerComponent implements ControlValueAccessor {
   setDisabledState(isDisabled: boolean): void {
     this.disabledFromForm.set(isDisabled);
     if (isDisabled) { this.close(); }
+  }
+
+  // ── Validator ([min] / [max]) ───────────────────────────────────────────────
+
+  /**
+   * `billyDatepickerMin` / `billyDatepickerMax` when the model is outside the
+   * bounds; null otherwise — always null without [min]/[max]. An empty or
+   * unparsable model is left to `Validators.required`.
+   */
+  validate(control: AbstractControl): ValidationErrors | null {
+    const date = parseDateInput(control.value);
+    if (date === null) { return null; }
+    const min = this.minDate();
+    if (min !== null && date < min) {
+      return { billyDatepickerMin: { min: toIsoDate(min), actual: toIsoDate(date) } satisfies BillyDateRangeError };
+    }
+    const max = this.maxDate();
+    if (max !== null && date > max) {
+      return { billyDatepickerMax: { max: toIsoDate(max), actual: toIsoDate(date) } satisfies BillyDateRangeError };
+    }
+    return null;
+  }
+
+  registerOnValidatorChange(fn: () => void): void {
+    this.onValidatorChange = fn;
+  }
+
+  /** Re-validates when a bound changes after the first binding (same timing as Angular's own min/max validators). */
+  ngOnChanges(changes: SimpleChanges): void {
+    if (['min', 'max'].some(key => changes[key] && !changes[key].firstChange)) {
+      this.onValidatorChange();
+    }
   }
 
 }

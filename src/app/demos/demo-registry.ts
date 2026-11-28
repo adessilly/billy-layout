@@ -19,6 +19,7 @@ export const DEMO_LOADERS: Record<string, () => Promise<Type<unknown>>> = {
   'layout/action-bar': () => import('./layout-demos').then(m => m.ActionBarDemoComponent),
 
   'inputs/datepicker': () => import('./inputs-demos').then(m => m.DatepickerDemoComponent),
+  'inputs/timepicker': () => import('./inputs-demos').then(m => m.TimepickerDemoComponent),
   'inputs/dropdown': () => import('./inputs-demos').then(m => m.DropdownDemoComponent),
   'inputs/code-field': () => import('./inputs-demos').then(m => m.CodeFieldDemoComponent),
   'inputs/input-emails': () => import('./inputs-demos').then(m => m.InputEmailsDemoComponent),

@@ -1,7 +1,7 @@
 <div class="dpc" (keydown)="onCalendarKeydown($event)">
 
   <div class="dpc-header">
-    <button type="button" class="dpc-nav" (click)="goPrev()"
+    <button type="button" class="dpc-nav" (click)="goPrev()" [disabled]="!canGoPrev()"
       [attr.aria-label]="view() === 'days' ? i18n.strings().datepicker.prevMonth : i18n.strings().datepicker.prevYear">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M15 18l-6-6 6-6"/>
@@ -18,7 +18,7 @@
       </svg>
     </button>
 
-    <button type="button" class="dpc-nav" (click)="goNext()"
+    <button type="button" class="dpc-nav" (click)="goNext()" [disabled]="!canGoNext()"
       [attr.aria-label]="view() === 'days' ? i18n.strings().datepicker.nextMonth : i18n.strings().datepicker.nextYear">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M9 6l6 6-6 6"/>
@@ -46,6 +46,8 @@
                   [class.dpc-day--out]="!day.inMonth"
                   [class.dpc-day--today]="day.isToday"
                   [class.dpc-day--selected]="day.isSelected"
+                  [class.dpc-day--disabled]="day.isDisabled"
+                  [attr.aria-disabled]="day.isDisabled || null"
                   [tabindex]="isFocusTarget(day.date) ? 0 : -1"
                   [attr.aria-label]="day.ariaLabel"
                   [attr.aria-current]="day.isToday ? 'date' : null"
@@ -63,6 +65,8 @@
       @for (month of monthNames(); track $index) {
         <button type="button" class="dpc-month" role="option"
           [class.dpc-month--current]="$index === viewMonth().month"
+          [class.dpc-month--disabled]="disabledMonths()[$index]"
+          [attr.aria-disabled]="disabledMonths()[$index] || null"
           [attr.aria-selected]="$index === viewMonth().month"
           [tabindex]="$index === monthTabIndex() ? 0 : -1"
           (click)="pickMonth($index)">
@@ -73,7 +77,7 @@
   }
 
   <div class="dpc-footer">
-    <button type="button" class="dpc-today-btn" (click)="pickToday()">{{ i18n.strings().datepicker.today }}</button>
+    <button type="button" class="dpc-today-btn" [disabled]="!todayAllowed()" (click)="pickToday()">{{ i18n.strings().datepicker.today }}</button>
   </div>
 
   <span class="dpc-sr-only" aria-live="polite">{{ title() }}</span>

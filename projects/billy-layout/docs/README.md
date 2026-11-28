@@ -29,7 +29,8 @@ import it into the consuming application's `CLAUDE.md`
 
 ## inputs — input fields (ControlValueAccessor)
 
-- [datepicker](inputs/datepicker.md) — `<billy-datepicker>` (CVA `'yyyy-MM-dd' | null`, desktop popover / mobile bottom sheet) + `<billy-datepicker-calendar>`.
+- [datepicker](inputs/datepicker.md) — `<billy-datepicker>` (CVA `'yyyy-MM-dd' | null`, desktop popover / mobile bottom sheet, optional `min`/`max` bounds) + `<billy-datepicker-calendar>`.
+- [timepicker](inputs/timepicker.md) — `<billy-timepicker>` (CVA `'HH:mm' | null` like `<input type="time">`, free entry + list every `step` minutes, optional `min`/`max` bounds).
 - [dropdown](inputs/dropdown.md) — `<billy-dropdown>` (`DropdownOption`, searchable mode, select2 parity).
 - [code-field](inputs/code-field.md) — the code-field family: `CodeFieldBase`, `<billy-input-vat/-iban/-email>`, `<billy-vat-display/-iban-display>`, glyph/status/value building blocks.
 - [input-emails](inputs/input-emails.md) — multi-email entry (tags + suggestions, `availableEmails` supplied by the consumer).

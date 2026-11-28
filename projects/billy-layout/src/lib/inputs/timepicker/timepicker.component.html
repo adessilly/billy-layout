@@ -1,0 +1,66 @@
+<div class="tp"
+  [class.tp--invalid]="showInvalid()"
+  [class.tp--disabled]="isDisabled()"
+  [class.tp--open]="isOpen()">
+
+  <input #field
+    type="text"
+    class="tp-input"
+    autocomplete="off"
+    role="combobox"
+    aria-autocomplete="none"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="isOpen() ? listId : null"
+    [attr.aria-activedescendant]="activeId()"
+    [placeholder]="placeholder()"
+    [disabled]="isDisabled()"
+    [attr.aria-label]="ariaLabelText()"
+    [attr.aria-invalid]="showInvalid() || null"
+    [value]="text()"
+    (input)="onInput($any($event.target).value)"
+    (blur)="onBlur($event)"
+    (keydown)="onFieldKeydown($event)"
+  />
+
+  <!-- Pointer affordance only (APG combobox): the keyboard opens the list from the field. -->
+  <button type="button" class="tp-toggle"
+    tabindex="-1"
+    [disabled]="isDisabled()"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="isOpen() ? listId : null"
+    [attr.aria-label]="i18n.strings().timepicker.showTimes"
+    (mousedown)="$event.preventDefault()"
+    (click)="onToggleClick($event)">
+    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7.5V12l3 2"/>
+    </svg>
+  </button>
+
+</div>
+
+@if (isOpen()) {
+  <div class="tp-panel"
+    [class.tp-panel--up]="panelPos().openUp"
+    [style.left.px]="panelPos().left"
+    [style.width.px]="panelPos().width"
+    [style.top.px]="panelPos().openUp ? null : panelPos().top"
+    [style.bottom.px]="panelPos().openUp ? panelPos().bottom : null">
+    <ul #list class="tp-list" role="listbox" [id]="listId" [attr.aria-label]="i18n.strings().timepicker.chooseTime">
+      @for (option of options(); track option.minutes; let i = $index) {
+        <li class="tp-option"
+          role="option"
+          [id]="option.id"
+          [class.tp-option--active]="i === activeIndex()"
+          [class.tp-option--selected]="option.minutes === value()"
+          [attr.aria-selected]="option.minutes === value()"
+          (mousedown)="$event.preventDefault()"
+          (mousemove)="onOptionHover(i)"
+          (click)="pick(option.minutes)">
+          {{ option.label }}
+        </li>
+      }
+    </ul>
+  </div>
+}

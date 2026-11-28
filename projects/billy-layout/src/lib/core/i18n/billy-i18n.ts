@@ -47,6 +47,7 @@ export interface BillyI18nStrings {
     prevMonth: string; prevYear: string; nextMonth: string; nextYear: string;
     chooseMonthYear: string; backToDays: string; today: string;
   };
+  timepicker: { ariaLabel: string; showTimes: string; chooseTime: string };
   inputEmails: { placeholder: string };
   codeDisplay: { empty: string; copy: string; copied: string };
   codeField: { verified: string; invalid: string; validFormat: string; typing: string };
@@ -167,6 +168,11 @@ export const BILLY_I18N_EN: BillyI18nStrings = {
     chooseMonthYear: 'choose month and year',
     backToDays: 'Back to days',
     today: 'Today',
+  },
+  timepicker: {
+    ariaLabel: 'Time',
+    showTimes: 'Show the times',
+    chooseTime: 'Choose a time',
   },
   inputEmails: { placeholder: 'Enter email addresses' },
   codeDisplay: { empty: 'Not provided', copy: 'Copy', copied: 'Copied' },
@@ -299,6 +305,11 @@ export const BILLY_I18N_FR: BillyI18nStrings = {
     chooseMonthYear: 'choisir le mois et l\'année',
     backToDays: 'Revenir aux jours',
     today: 'Aujourd\'hui',
+  },
+  timepicker: {
+    ariaLabel: 'Heure',
+    showTimes: 'Afficher les heures',
+    chooseTime: 'Choisir une heure',
   },
   inputEmails: { placeholder: 'Entrez des emails' },
   codeDisplay: { empty: 'Non renseigné', copy: 'Copier', copied: 'Copié' },

@@ -40,7 +40,7 @@ system and the installed components:
 |---|---|
 | `core/` | cross-cutting building blocks: billy-icon, click-outside, autofocus, VAT/IBAN/email utils |
 | `layout/` | application shell (topbar/sidebar/notifications) + mobile action bar |
-| `inputs/` | CVA form fields: datepicker, dropdown, code-field, input-emails, input-password, button-switch, attachment-button |
+| `inputs/` | CVA form fields: datepicker, timepicker, dropdown, code-field, input-emails, input-password, button-switch, attachment-button |
 | `forms/` | form structure: form-creation, default-form-signal, save-bar, form-side-panel |
 | `buttons/` | action tiles: add-button, upload-button |
 | `dialogs/` | `Dialog` engine, dialog-form, delete-dialog |

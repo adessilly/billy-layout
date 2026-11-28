@@ -45,6 +45,14 @@
     box-shadow: 0 0 0 3px var(--billy-focus-ring, rgba(102, 175, 233, 0.15));
     border-radius: 8px;
   }
+
+  // [min]/[max] reached: no month/year left on that side
+  &:disabled {
+    background: transparent;
+    color: var(--billy-text-muted, #9ca3af);
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
 }
 
 .dpc-nav {
@@ -136,6 +144,16 @@
     font-weight: 600;
     box-shadow: 0 2px 8px rgba(18, 180, 221, 0.35);
   }
+
+  // Outside [min]/[max]: still reachable by the keyboard (aria-disabled), never pickable
+  &--disabled {
+    cursor: not-allowed;
+    opacity: 0.38;
+
+    &:hover { background: transparent; }
+
+    &.dpc-day--selected:hover { background: var(--billy-accent, #12b4dd); }
+  }
 }
 
 // ── Vue mois ─────────────────────────────────────────────────────────────────
@@ -170,6 +188,13 @@
     color: #fff;
     font-weight: 600;
   }
+
+  &--disabled {
+    cursor: not-allowed;
+    opacity: 0.38;
+
+    &:hover:not(.dpc-month--current) { background: transparent; }
+  }
 }
 
 // ── Pied ─────────────────────────────────────────────────────────────────────
@@ -193,11 +218,17 @@
   cursor: pointer;
   transition: background 0.12s ease;
 
-  &:hover { background: var(--billy-accent-soft, #e6f7fc); }
+  &:hover:not(:disabled) { background: var(--billy-accent-soft, #e6f7fc); }
 
   &:focus-visible {
     outline: none;
     box-shadow: 0 0 0 3px var(--billy-focus-ring, rgba(102, 175, 233, 0.15));
+  }
+
+  // today is outside [min]/[max]
+  &:disabled {
+    color: var(--billy-text-muted, #9ca3af);
+    cursor: not-allowed;
   }
 }
 

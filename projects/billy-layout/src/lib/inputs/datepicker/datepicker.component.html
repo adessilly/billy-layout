@@ -1,5 +1,5 @@
 <div class="dp"
-  [class.dp--invalid]="invalid()"
+  [class.dp--invalid]="showInvalid()"
   [class.dp--disabled]="isDisabled()"
   [class.dp--open]="isOpen()">
 
@@ -10,7 +10,7 @@
     [placeholder]="placeholder()"
     [disabled]="isDisabled()"
     [attr.aria-label]="ariaLabelText()"
-    [attr.aria-invalid]="invalid() || null"
+    [attr.aria-invalid]="showInvalid() || null"
     [value]="text()"
     (input)="onInput($any($event.target).value)"
     (blur)="onBlur()"
@@ -49,6 +49,8 @@
     <billy-datepicker-calendar
       [selected]="value()"
       [locale]="localeText()"
+      [min]="minDate()"
+      [max]="maxDate()"
       [autofocusDay]="true"
       (datePicked)="onDatePicked($event)" />
   </div>

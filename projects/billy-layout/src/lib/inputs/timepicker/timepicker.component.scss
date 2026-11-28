@@ -1,0 +1,153 @@
+// Standalone component: same visual rules as billy-datepicker (billy-input
+// mixin inlined with fallbacks), to stay independent of the application.
+
+:host {
+  display: block;
+}
+
+// ── Field ────────────────────────────────────────────────────────────────────
+
+.tp {
+  position: relative;
+  width: 100%;
+}
+
+.tp-input {
+  width: 100%;
+  height: var(--timepicker-height, 35px);
+  padding: 0 38px 0 12px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  background: var(--billy-input-bg, #fff);
+  border: 1px solid var(--billy-input-border, #e5e7eb);
+  border-radius: var(--billy-input-radius, 8px);
+  color: var(--billy-input-color, #374151);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &::placeholder { color: var(--billy-input-placeholder, #c2c8d0); }
+
+  &:hover:not(:disabled) { border-color: var(--billy-input-border-hover, #9ca3af); }
+
+  &:focus {
+    outline: none;
+    border-color: var(--billy-focus-border, #66afe9);
+    box-shadow: 0 0 0 3px var(--billy-focus-ring, rgba(102, 175, 233, 0.15));
+  }
+
+  &:disabled {
+    background: var(--billy-input-disabled-bg, #f3f4f6);
+    color: var(--billy-input-disabled-color, #9ca3af);
+    cursor: not-allowed;
+  }
+}
+
+.tp--open .tp-input {
+  border-color: var(--billy-focus-border, #66afe9);
+  box-shadow: 0 0 0 3px var(--billy-focus-ring, rgba(102, 175, 233, 0.15));
+}
+
+.tp--invalid .tp-input {
+  border-color: var(--billy-danger, #dc2626);
+
+  &:focus { box-shadow: 0 0 0 3px var(--billy-danger-ring, rgba(220, 38, 38, 0.08)); }
+}
+
+.tp-toggle {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  border: none;
+  border-radius: 0 calc(var(--billy-input-radius, 8px) - 1px) calc(var(--billy-input-radius, 8px) - 1px) 0;
+  background: transparent;
+  color: var(--billy-addon-color, #6b7280);
+  cursor: pointer;
+  transition: color 0.12s ease, background 0.12s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--billy-accent-soft, #e6f7fc);
+    color: var(--billy-accent-strong, #0e97bb);
+  }
+
+  &:disabled {
+    color: var(--billy-input-disabled-color, #9ca3af);
+    cursor: not-allowed;
+  }
+}
+
+.tp--open .tp-toggle { color: var(--billy-accent-strong, #0e97bb); }
+
+// ── Popover (position: fixed — escapes overflow parents) ─────────────────────
+
+.tp-panel {
+  position: fixed;
+  z-index: 2000; // same layer as the datepicker: above the side-panels (1051), below the toasts (9000+)
+  padding: 6px;
+  background: var(--billy-surface, #fff);
+  border: 1px solid var(--billy-surface-border, #e5e7eb);
+  border-radius: 12px;
+  box-shadow: var(--billy-surface-shadow, 0 10px 30px rgba(17, 24, 39, 0.12));
+  animation: tp-in 0.14s ease;
+
+  &--up { animation-name: tp-in-up; }
+}
+
+.tp-list {
+  position: relative; // offsetParent of the options (scrolling math)
+  max-height: 246px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.tp-option {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--billy-input-color, #374151);
+  cursor: pointer;
+
+  &--active { background: var(--billy-accent-soft, #e6f7fc); }
+
+  &--selected {
+    font-weight: 600;
+    color: var(--billy-accent-strong, #0e97bb);
+  }
+
+  &--selected.tp-option--active {
+    background: var(--billy-accent, #12b4dd);
+    color: #fff;
+  }
+}
+
+@keyframes tp-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes tp-in-up {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+// ── Mobile: more generous touch targets ──────────────────────────────────────
+
+@media (max-width: 640px) {
+  .tp-option { height: 42px; font-size: 15px; }
+  .tp-list { max-height: 294px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-input, .tp-toggle { transition: none; }
+  .tp-panel { animation: none; }
+}

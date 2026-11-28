@@ -12,12 +12,13 @@ import {
   InputIbanComponent,
   InputPasswordComponent,
   InputVatComponent,
+  TimepickerComponent,
   VatDisplayComponent,
 } from 'billy-layout';
 import { DemoStageComponent } from './demo-stage.component';
 import { DemoLocaleToggleComponent } from './demo-locale-toggle.component';
 
-/** billy-datepicker : CVA 'yyyy-MM-dd' | null, desktop popover. */
+/** billy-datepicker : CVA 'yyyy-MM-dd' | null, desktop popover, optional bounds. */
 @Component({
   selector: 'demo-datepicker',
   imports: [FormsModule, DatepickerComponent, DemoStageComponent, DemoLocaleToggleComponent],
@@ -29,6 +30,15 @@ import { DemoLocaleToggleComponent } from './demo-locale-toggle.component';
         <div class="demo-note">Model value: <code>{{ date() ?? 'null' }}</code></div>
       </div>
     </demo-stage>
+
+    <demo-stage title="Within bounds" description="[min] / [max]: days outside July 10 – 31, 2026 cannot be picked. Type 05/08/2026 to see a value outside the bounds: it is kept, but flagged.">
+      <div class="demo-form-block dp-block">
+        <billy-datepicker [(ngModel)]="bounded" #boundedModel="ngModel" min="2026-07-10" max="2026-07-31" />
+        <div class="demo-note">
+          Model value: <code>{{ bounded() ?? 'null' }}</code> · errors: <code>{{ errorKeys(boundedModel.errors) }}</code>
+        </div>
+      </div>
+    </demo-stage>
   `,
   styles: `
     .dp-block { display: flex; flex-direction: column; gap: 12px; }
@@ -36,6 +46,46 @@ import { DemoLocaleToggleComponent } from './demo-locale-toggle.component';
 })
 export class DatepickerDemoComponent {
   readonly date = signal<string | null>('2026-07-17');
+  readonly bounded = signal<string | null>('2026-07-17');
+
+  errorKeys(errors: Record<string, unknown> | null): string {
+    return errors ? Object.keys(errors).join(', ') : 'none';
+  }
+}
+
+/** billy-timepicker : CVA 'HH:mm' | null, free entry + proposed times. */
+@Component({
+  selector: 'demo-timepicker',
+  imports: [FormsModule, TimepickerComponent, DemoStageComponent, DemoLocaleToggleComponent],
+  template: `
+    <demo-stage title="Pick a time" description="ControlValueAccessor in 'HH:mm' format, like a native input type=time. Type 14h30, 1430 or 9, or pick in the list (ArrowDown opens it).">
+      <demo-locale-toggle stage-controls />
+      <div class="demo-form-block tp-block">
+        <billy-timepicker [(ngModel)]="time" />
+        <div class="demo-note">Model value: <code>{{ time() ?? 'null' }}</code></div>
+      </div>
+    </demo-stage>
+
+    <demo-stage title="Opening hours, every 30 minutes" description="[min]=08:00, [max]=18:00, [step]=30: the list only proposes times inside the bounds. Type 19:00 to see a value outside the bounds: it is kept, but flagged.">
+      <div class="demo-form-block tp-block">
+        <billy-timepicker [(ngModel)]="opening" #openingModel="ngModel" min="08:00" max="18:00" step="30" />
+        <div class="demo-note">
+          Model value: <code>{{ opening() ?? 'null' }}</code> · errors: <code>{{ errorKeys(openingModel.errors) }}</code>
+        </div>
+      </div>
+    </demo-stage>
+  `,
+  styles: `
+    .tp-block { display: flex; flex-direction: column; gap: 12px; }
+  `,
+})
+export class TimepickerDemoComponent {
+  readonly time = signal<string | null>('09:30');
+  readonly opening = signal<string | null>(null);
+
+  errorKeys(errors: Record<string, unknown> | null): string {
+    return errors ? Object.keys(errors).join(', ') : 'none';
+  }
 }
 
 /** billy-dropdown : {id, text, value} options, search mode. */

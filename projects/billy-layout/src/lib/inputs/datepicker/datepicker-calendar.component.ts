@@ -1,18 +1,22 @@
 import { Component, ElementRef, afterRenderEffect, computed, inject, input, output, signal } from '@angular/core';
 import { BillyI18nService } from '../../core/i18n/billy-i18n';
+import { DateInput, clampDate, isOutOfRange, isSameDay, parseDateInput } from './date-utils';
 
 interface CalendarDay {
   date: Date;
   inMonth: boolean;
   isToday: boolean;
   isSelected: boolean;
+  /** Outside [min, max]: shown, focusable by the keyboard, but not pickable. */
+  isDisabled: boolean;
   ariaLabel: string;
 }
 
 /**
  * Standalone calendar grid (no application dependency): days view and
  * months view, full keyboard navigation (ARIA grid pattern, roving tabindex),
- * labels generated via Intl from the [locale] input.
+ * labels generated via Intl from the [locale] input. Optional [min]/[max]
+ * bounds disable the days (and months) outside the range.
  * Themed via --billy-* CSS tokens with fallback values — usable outside the app.
  */
 @Component({
@@ -26,6 +30,10 @@ export class DatepickerCalendarComponent {
 
   readonly selected = input<Date | null>(null);
   readonly locale = input<string>();
+  /** First pickable day (inclusive), 'yyyy-MM-dd' or Date. Null: no lower bound. */
+  readonly min = input<DateInput>(null);
+  /** Last pickable day (inclusive), 'yyyy-MM-dd' or Date. Null: no upper bound. */
+  readonly max = input<DateInput>(null);
 
   /** The input always wins; otherwise the dictionary of the active locale. */
   protected readonly localeText = computed(() => this.locale() ?? this.i18n.strings().datepicker.dateLocale);
@@ -47,6 +55,12 @@ export class DatepickerCalendarComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly today = this.stripTime(new Date());
 
+  protected readonly minDate = computed(() => parseDateInput(this.min()), { equal: isSameDay });
+  protected readonly maxDate = computed(() => parseDateInput(this.max()), { equal: isSameDay });
+
+  /** False when today is outside [min, max]: the "Today" shortcut is disabled. */
+  readonly todayAllowed = computed(() => !this.isDisabledDay(this.today));
+
   constructor() {
     afterRenderEffect(() => {
       if (this.focusRequest() === 0 && !this.autofocusDay()) { return; }
@@ -57,7 +71,7 @@ export class DatepickerCalendarComponent {
   readonly viewMonth = computed(() => {
     const nav = this.navMonth();
     if (nav) { return nav; }
-    const base = this.selected() ?? this.today;
+    const base = this.selected() ?? clampDate(this.today, this.minDate(), this.maxDate());
     return { year: base.getFullYear(), month: base.getMonth() };
   });
 
@@ -85,7 +99,10 @@ export class DatepickerCalendarComponent {
     return Array.from({ length: 12 }, (_, m) => format.format(new Date(2026, m, 1)).replace('.', ''));
   });
 
-  /** Day carrying tabindex 0: keyboard navigation, else selection, else today, else the 1st. */
+  /**
+   * Day carrying tabindex 0: keyboard navigation, else selection, else today
+   * (when pickable), else the first pickable day of the month, else the 1st.
+   */
   readonly focusDate = computed(() => {
     const { year, month } = this.viewMonth();
     const inView = (d: Date | null) => d !== null && d.getFullYear() === year && d.getMonth() === month;
@@ -93,8 +110,37 @@ export class DatepickerCalendarComponent {
     if (inView(override)) { return override!; }
     const selected = this.selected();
     if (inView(selected)) { return selected!; }
-    if (inView(this.today)) { return this.today; }
+    if (inView(this.today) && this.todayAllowed()) { return this.today; }
+    const firstPickable = clampDate(new Date(year, month, 1), this.minDate(), this.maxDate());
+    if (inView(firstPickable)) { return firstPickable; }
     return new Date(year, month, 1);
+  });
+
+  /** Previous month (days view) / year (months view) still holds a pickable day. */
+  readonly canGoPrev = computed(() => {
+    const min = this.minDate();
+    if (min === null) { return true; }
+    const { year, month } = this.viewMonth();
+    const lastDayBefore = this.view() === 'days' ? new Date(year, month, 0) : new Date(year, 0, 0);
+    return lastDayBefore >= min;
+  });
+
+  /** Next month (days view) / year (months view) still holds a pickable day. */
+  readonly canGoNext = computed(() => {
+    const max = this.maxDate();
+    if (max === null) { return true; }
+    const { year, month } = this.viewMonth();
+    const firstDayAfter = this.view() === 'days' ? new Date(year, month + 1, 1) : new Date(year + 1, 0, 1);
+    return firstDayAfter <= max;
+  });
+
+  /** Months of the displayed year without any pickable day (months view). */
+  readonly disabledMonths = computed(() => {
+    const { year } = this.viewMonth();
+    const min = this.minDate();
+    const max = this.maxDate();
+    return Array.from({ length: 12 }, (_, m) =>
+      (min !== null && new Date(year, m + 1, 0) < min) || (max !== null && new Date(year, m, 1) > max));
   });
 
   readonly monthTabIndex = computed(() => this.monthFocus() ?? this.viewMonth().month);
@@ -114,6 +160,7 @@ export class DatepickerCalendarComponent {
           inMonth: date.getMonth() === month,
           isToday: this.isSameDay(date, this.today),
           isSelected: selected !== null && this.isSameDay(date, selected),
+          isDisabled: this.isDisabledDay(date),
           ariaLabel: ariaFormat.format(date)
         });
       }
@@ -134,10 +181,12 @@ export class DatepickerCalendarComponent {
   // ── Navigation ──────────────────────────────────────────────────────────────
 
   goPrev(): void {
+    if (!this.canGoPrev()) { return; }
     this.view() === 'days' ? this.shiftMonth(-1) : this.shiftYear(-1);
   }
 
   goNext(): void {
+    if (!this.canGoNext()) { return; }
     this.view() === 'days' ? this.shiftMonth(1) : this.shiftYear(1);
   }
 
@@ -152,6 +201,7 @@ export class DatepickerCalendarComponent {
   }
 
   pickMonth(month: number): void {
+    if (this.disabledMonths()[month]) { return; }
     this.navMonth.set({ year: this.viewMonth().year, month });
     this.showDays();
   }
@@ -169,12 +219,21 @@ export class DatepickerCalendarComponent {
 
   // ── Selection ───────────────────────────────────────────────────────────────
 
+  /** Emits `datePicked`, unless the day is outside [min, max]. */
   pickDay(date: Date): void {
-    this.datePicked.emit(this.stripTime(date));
+    const day = this.stripTime(date);
+    if (this.isDisabledDay(day)) { return; }
+    this.datePicked.emit(day);
   }
 
   pickToday(): void {
+    if (!this.todayAllowed()) { return; }
     this.datePicked.emit(this.today);
+  }
+
+  /** True when the day is outside [min, max]. */
+  isDisabledDay(date: Date): boolean {
+    return isOutOfRange(this.stripTime(date), this.minDate(), this.maxDate());
   }
 
   // ── Keyboard ────────────────────────────────────────────────────────────────
@@ -194,6 +253,8 @@ export class DatepickerCalendarComponent {
       default: return;
     }
     event.preventDefault();
+    // The keyboard never leaves [min, max]: past a bound, the bound itself.
+    target = clampDate(target, this.minDate(), this.maxDate());
     this.navMonth.set({ year: target.getFullYear(), month: target.getMonth() });
     this.focusOverride.set(target);
     this.focusActiveDay();
@@ -220,7 +281,7 @@ export class DatepickerCalendarComponent {
   // ── Dates ───────────────────────────────────────────────────────────────────
 
   private isSameDay(a: Date, b: Date): boolean {
-    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    return isSameDay(a, b);
   }
 
   private stripTime(date: Date): Date {
